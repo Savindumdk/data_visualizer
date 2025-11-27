@@ -1,0 +1,203 @@
+{
+  "nodes": [
+    {"id": "start", "label": "Start", "type": "lifecycle", "description": "Entry point"}, 
+    {"id": "upload_csv", "label": "Upload CSV", "type": "io", "description": "User uploads CSV file"},
+    {"id": "database", "label": "Database / Data Source", "type": "storage", "description": "Persisted dataset or temporary data source"},
+    {"id": "progressive_chat", "label": "Progressive Chat Interface", "type": "interface", "description": "User-facing chat UI"},
+    {"id": "user_query", "label": "User Query", "type": "input", "description": "Natural language query from user"},
+    {"id": "classify_intent", "label": "Classify Intent", "type": "llm", "description": "LLM-based intent classification (system_query, missing_dataset, insight_only, graph_only, both)"},
+    {"id": "coordinator", "label": "Coordinator", "type": "orchestrator", "description": "Central orchestration and routing logic"},
+    {"id": "generate_queries", "label": "Generate Queries to Run", "type": "llm", "description": "LLM generates pandas expressions / query code"},
+    {"id": "query_parser", "label": "Query Parser", "type": "parser", "description": "Sanitize/produce single-line pandas expression"},
+    {"id": "data_cleaning", "label": "Data Cleaning & Preprocessing", "type": "rule", "description": "Rule-based cleaning and preprocessing"},
+    {"id": "data_viz_explore", "label": "Data Visualization & Exploration", "type": "rule", "description": "Exploratory operations to help identify visuals"},
+    {"id": "feature_engineering", "label": "Feature Engineering", "type": "llm+rule", "description": "Feature creation and engineering (LLM-assisted)"},
+    {"id": "memory_manager", "label": "Memory Manager", "type": "storage", "description": "Short-term and long-term memory (Redis, Vector DB)"},
+    {"id": "metadata_store", "label": "Metadata Store", "type": "storage", "description": "Data schemas, visualization specs, user prefs"},
+    {"id": "session_dataframes", "label": "Session Dataframes", "type": "storage", "description": "Session-level intermediate results"},
+    {"id": "stat_tests", "label": "Apply Statistical Tests", "type": "process", "description": "Regression tests, group comparisons, distributions"},
+    {"id": "validate_tests", "label": "Validate Statistical Tests", "type": "process", "description": "Confirm test assumptions & results"},
+    {"id": "correlation_analysis", "label": "Correlation Analysis & Predictability", "type": "llm+process", "description": "Identify relationships and targetable predictions"},
+    {"id": "model_decision", "label": "Decide Models & Training", "type": "ml", "description": "Choose model families and trigger training (XGBoost, RF, AutoML, etc.)"},
+    {"id": "model_validation", "label": "Prediction Model Validation & Selection", "type": "ml", "description": "Select best model via evaluation"},
+    {"id": "model_storage", "label": "Prediction Model Storage", "type": "storage", "description": "Store trained models for reuse"},
+    {"id": "trend_agent", "label": "Trend Agent", "type": "agent", "description": "Specialized trend analysis node"},
+    {"id": "anomaly_agent", "label": "Anomaly Agent", "type": "agent", "description": "Specialized anomaly/outlier detection node"},
+    {"id": "correlation_agent", "label": "Correlation Agent", "type": "agent", "description": "Specialized correlation analysis node"},
+    {"id": "insight_generation", "label": "Insight Generation", "type": "llm", "description": "Create narrative insights from analytics"},
+    {"id": "graph_generator", "label": "Graph Generator", "type": "rule+llm", "description": "Choose chart type, columns, and produce visualization spec (front-end friendly)"},
+    {"id": "text_response", "label": "Text Response Generation", "type": "llm", "description": "Format insight + graph description for user"},
+    {"id": "document_gen", "label": "Document Generation", "type": "conditional", "description": "Optional document/report generation"},
+    {"id": "display_response", "label": "Display Response", "type": "io", "description": "Frontend rendering of graphs and chat responses"},
+    {"id": "response_generator", "label": "Response Generator", "type": "compose", "description": "Combine insights, graphs, and technical details into final output"}
+  ],
+  "edges": [
+    {"from": "start", "to": "upload_csv", "label": "user action"},
+    {"from": "upload_csv", "to": "database", "label": "store dataset"},
+    {"from": "database", "to": "coordinator", "label": "data source"},
+    {"from": "progressive_chat", "to": "user_query", "label": "user types"},
+    {"from": "user_query", "to": "classify_intent", "label": "intent classification"},
+    {"from": "classify_intent", "to": "coordinator", "label": "route decision"},
+    {"from": "coordinator", "to": "generate_queries", "label": "LLM: generate queries (if needed)"},
+    {"from": "generate_queries", "to": "query_parser", "label": "pandas expression"},
+    {"from": "query_parser", "to": "data_cleaning", "label": "pre-exec cleaning"},
+    {"from": "data_cleaning", "to": "data_viz_explore", "label": "explore"},
+    {"from": "data_viz_explore", "to": "feature_engineering", "label": "feature ideas"},
+    {"from": "feature_engineering", "to": "memory_manager", "label": "store features/metadata"},
+    {"from": "memory_manager", "to": "metadata_store", "label": "persist schemas/prefs"},
+    {"from": "query_parser", "to": "stat_tests", "label": "run tests / aggregations"},
+    {"from": "stat_tests", "to": "validate_tests", "label": "validate assumptions"},
+    {"from": "validate_tests", "to": "correlation_analysis", "label": "derive relationships"},
+    {"from": "correlation_analysis", "to": "model_decision", "label": "decide predictive targets"},
+    {"from": "model_decision", "to": "model_validation", "label": "train & validate"},
+    {"from": "model_validation", "to": "model_storage", "label": "store best model"},
+    {"from": "coordinator", "to": "trend_agent", "label": "specialized route"},
+    {"from": "coordinator", "to": "anomaly_agent", "label": "specialized route"},
+    {"from": "coordinator", "to": "correlation_agent", "label": "specialized route"},
+    {"from": "trend_agent", "to": "insight_generation", "label": "insight fragment"},
+    {"from": "anomaly_agent", "to": "insight_generation", "label": "insight fragment"},
+    {"from": "correlation_agent", "to": "insight_generation", "label": "insight fragment"},
+    {"from": "feature_engineering", "to": "insight_generation", "label": "features summary"},
+    {"from": "model_storage", "to": "insight_generation", "label": "model info for insights"},
+    {"from": "insight_generation", "to": "text_response", "label": "LLM narrative"},
+    {"from": "query_parser", "to": "graph_generator", "label": "data for visualization"},
+    {"from": "graph_generator", "to": "display_response", "label": "visual spec"},
+    {"from": "text_response", "to": "display_response", "label": "narrative output"},
+    {"from": "display_response", "to": "response_generator", "label": "assemble final response"},
+    {"from": "response_generator", "to": "progressive_chat", "label": "render to user"}
+  ],
+  "annotations": [
+    {"node": "classify_intent", "note": "LLM-based classification; outputs routing flags (_route_to)"},
+    {"node": "generate_queries", "note": "LLM generates single-line pandas expressions for `df` using `pd` imports"},
+    {"node": "data_cleaning", "note": "Rule-based; important to sanitize for safe eval of queries"},
+    {"node": "memory_manager", "note": "Short-term (Redis) + Long-term (Vector DB) storage types described in diagram"},
+    {"node": "model_decision", "note": "Supports XGBoost, RandomForest, stacking, time-series, AutoML tools (AutoFlow, MLFlow, AutoKeras)"},
+    {"node": "graph_generator", "note": "Produces front-end friendly JSON visualization spec (chart_type, chosen columns, chart-specific config, and a data preview) plus an LLM-written description; the Streamlit UI reads this JSON and renders the plot using the predefined chart types (see supported_graph_types)."},
+    {"node": "insight_generation", "note": "LLM uses advanced analytics (correlations, anomalies, trends) to craft insights"}
+  ]
+
+  ,"implementation": {
+    "openai_integration": {
+      "description": "Use the OpenAI API key from the repository .env file for all LLM calls.",
+      "env_var": "OPENAI_API_KEY",
+      "note": "Load via dotenv or environment in runtime (do NOT hardcode keys). Use LangChain OpenAI wrapper or recommended LLM client."
+    },
+
+    "langchain_agents": {
+      "description": "Implement agents following LangChain best practices: small focused tools, agent executor, careful prompt templates.",
+      "recommendations": [
+        "Create small Tool wrappers for dataset operations (describe_schema, head, groupby_agg, select_columns) and register them with agents.",
+        "Use Pydantic models for tool inputs/outputs to validate and sanitize data passed to agents.",
+        "Keep LLM prompts templated and stored in a central `prompts/` directory for versioning and tests.",
+        "Use the OpenAI key from .env and LangChain's structured output parsers when expecting JSON responses."
+      ]
+    },
+
+    "langgraph_workflows": {
+      "description": "Use LangGraph to implement workflows between agents as the orchestration layer.",
+      "recommendations": [
+        "Model each major functional area as a LangGraph node (controller, parser, data_cleaning, memory_manager, graph_agent, insight_agent, model_agent, merge_results).",
+        "Use conditional routing functions to send state to specialized agents (trend, anomaly, correlation).",
+        "Keep nodes idempotent and side-effect aware: persist artifacts via memory/metadata stores rather than via in-memory state only.",
+        "Write unit tests for each node with mocked LLM responses to validate control flows."
+      ]
+    },
+
+    "memory_components": {
+      "short_term_session": {
+        "technology": "Redis",
+        "use_cases": "Session chat state, transient conversation context, task locks, TTL-based items",
+        "deployment_notes": "Run via Docker for local dev; use managed Redis in production. Store pointers to large data instead of heavy blobs."
+      },
+      "long_term_semantic_memory": {
+        "technology_options": ["Qdrant", "Milvus", "Pinecone"],
+        "recommended": "Qdrant (self-hosted) or Pinecone (managed)",
+        "use_cases": "Store embeddings + metadata for retrieval-augmented generation and long-term memory",
+        "notes": "Keep payloads small and use metadata filters for scoped retrievals."
+      },
+      "metadata_store": {
+        "technology": "PostgreSQL (JSONB)",
+        "use_cases": "Dataset schemas, visualization specs, user preferences, model metadata, pointers to blobs/artifacts",
+        "notes": "Start with PostgreSQL; for single-developer local work SQLite is acceptable but harder to scale."
+      },
+      "session_dataframes": {
+        "technology": "Parquet files in object storage (S3 / MinIO)",
+        "use_cases": "Persist intermediate DataFrames, snapshots for reproducibility",
+        "notes": "Store URIs in metadata store; avoid storing large frames in Redis."
+      },
+      "model_registry": {
+        "technology": "MLflow",
+        "use_cases": "Track experiments, store model artifacts, register models for production serving",
+        "notes": "Integrate MLflow with object storage for artifact storage (S3 / MinIO)."
+      }
+    },
+
+    "safety_and_sandboxing": {
+      "description": "Do not execute raw LLM-generated code directly in the main process.",
+      "recommendations": [
+        "Sanitize code with an AST-based whitelist and restrict allowed names and attributes.",
+        "Run user-generated pandas expressions in a separate sandboxed subprocess with resource/time limits (use subprocess + timeout).",
+        "Use a minimal execution namespace (only `df`, `pd`) and avoid exposing builtins; prefer a safe query runner module.",
+        "Log and audit all executed queries and LLM outputs for debugging and security."
+      ]
+    },
+
+    "dev_stack_and_quick_start": {
+      "docker_services": [
+        "redis:7",
+        "qdrant/qdrant",
+        "postgres:15",
+        "minio/minio (optional for local S3)"
+      ],
+      "python_dependencies": [
+        "langchain", "langgraph", "openai", "redis", "qdrant-client", "sentence-transformers", "sqlalchemy", "psycopg2-binary", "boto3", "mlflow"
+      ],
+      "quick_commands": {
+        "redis": "docker run -d --name redis -p 6379:6379 redis:7",
+        "qdrant": "docker run -d --name qdrant -p 6333:6333 qdrant/qdrant",
+        "postgres": "docker run -d --name pg -e POSTGRES_PASSWORD=pass -p 5432:5432 postgres:15",
+        "minio": "docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=minio -e MINIO_ROOT_PASSWORD=minio minio/minio server /data"
+      }
+    },
+
+    "recommended_code_changes_and_files": [
+      "nodes/data_cleaning.py (new) - rule-based cleaning + schema coercion",
+      "nodes/safe_query_runner.py (new) - AST sanitizer + subprocess executor",
+      "nodes/memory_manager.py (new) - Redis + Qdrant client façade with file-based fallback",
+      "nodes/metadata_store.py (new) - Postgres/SQLite wrapper for viz specs and pointers",
+      "graph/workflow.py (update) - add data_cleaning, memory_manager nodes and wiring",
+      "nodes/insight_pipeline.py (update) - use safe_query_runner and memory_manager where applicable",
+      "nodes/graph_pipeline.py (update) - use safe_query_runner and persist session snapshots to session_dataframes store"
+    ],
+
+    "next_steps": [
+      "I can scaffold the new nodes (data_cleaning, safe_query_runner, memory_manager, metadata_store) with file-backed fallbacks so they run without external infra.",
+      "After scaffolding, I will update `graph/workflow.py` to include the new nodes in the correct order (data_cleaning before execution).",
+      "Run unit tests for safe_query_runner with example parsed queries and for memory_manager fallback behavior.",
+      "Optionally wire real infra (Redis, Qdrant, Postgres) and provide Docker Compose for local development."
+    ]
+    ,"supported_graph_types": {
+      "num_0_cat_1_temp_0": ["Histogram"],
+      "num_1_cat_0_temp_0": ["Area Chart", "Box Plot", "Histogram", "Normalized Histogram", "Line Chart"],
+      "num_n_cat_0_temp_0": ["Histogram", "Stacked Histogram"],
+      "num_1_cat_0_temp_1": ["Area Chart", "Box Plot", "Bar Chart", "Histogram", "Line Chart", "Scatter Plot"],
+      "num_1_cat_1_temp_0": ["Area Chart", "Box Plot", "Bar Chart", "Grouped Histogram", "Stacked Histogram", "Line Chart", "Pie Chart", "Donut Chart"],
+      "num_1_cat_1_temp_1": ["Area Chart", "Stacked Bar Chart", "Grouped Bar Chart", "Line Chart"],
+      "num_n_cat_1_temp_0": ["Stacked Bar Chart", "Grouped Bar Chart"],
+      "num_1_cat_2_temp_0": ["Stacked Bar Chart", "Grouped Bar Chart", "Box Plot", "Pie Chart", "Donut Chart"],
+      "num_1_cat_2_temp_1": ["Line Chart"],
+      "num_2_cat_0_temp_0": ["Area Chart", "Scatter Plot"],
+      "num_2_cat_0_temp_1": ["Area Chart", "Line Chart", "Scatter Plot"],
+      "num_2_cat_1_temp_0": ["Scatter Plot"],
+      "num_2_cat_1_temp_1": ["Area Chart", "Line Chart", "Scatter Plot"],
+      "num_2_cat_2_temp_0": ["Scatter Plot"],
+      "num_3_cat_0_temp_0": ["Bubble Chart"],
+      "num_3_cat_1_temp_0": ["Bubble Chart"],
+      "num_3_cat_2_temp_0": ["Scatter Plot"],
+      "num_4_cat_0_temp_1": ["Candlestick Chart"],
+      "num_4_cat_1_temp_1": ["Candlestick Chart"]
+    }
+  }
+}
+
+

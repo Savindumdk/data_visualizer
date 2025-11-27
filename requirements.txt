@@ -1,0 +1,27 @@
+# Core dependencies
+python-dotenv
+pandas
+matplotlib
+numpy
+
+# LangChain and LLM
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+langgraph
+
+# Google AI
+google-generativeai
+google-auth
+
+# Web UI
+streamlit
+plotly
+
+# Web Search
+duckduckgo-search
+tabulate
+ddgs
+# Optional: for better visualizations
+seaborn
